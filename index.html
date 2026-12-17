@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毛选方法论 · 镭射收藏卡</title>
+<style>
+:root{
+  --bg:#f2ece0; --bg2:#e8dfcd; --ink:#2a2622; --ink2:#6b6257;
+  --red:#a3282b; --red2:#7d1f22; --gold:#b8912f; --line:#c9bda6;
+  --paper:#fbf8f1; --shadow:rgba(60,45,25,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(178,145,47,.10), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(163,40,43,.08), transparent 40%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; padding-bottom:60px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{text-align:center;padding:34px 20px 14px}
+header .seal{
+  display:inline-block;border:2px solid var(--red);color:var(--red);
+  font-size:13px;letter-spacing:4px;padding:5px 12px;border-radius:4px;margin-bottom:14px;
+}
+header h1{font-size:30px;letter-spacing:3px;font-weight:600}
+header h1 em{font-style:normal;color:var(--red)}
+header p{color:var(--ink2);font-size:14px;margin-top:10px;letter-spacing:1px}
+
+nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}
+nav button{
+  font-family:inherit;font-size:15px;letter-spacing:1px;cursor:pointer;
+  padding:10px 20px;border:1px solid var(--line);border-radius:24px;
+  background:var(--paper);color:var(--ink2);transition:.2s;
+}
+nav button.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 14px var(--shadow)}
+nav button:hover:not(.on){border-color:var(--red);color:var(--red)}
+
+.progress{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  color:var(--ink2);font-size:13px;margin:6px 0 22px;
+}
+.progress .bar{width:180px;height:7px;background:var(--bg2);border-radius:9px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));width:0;transition:width .4s}
+
+section{display:none;animation:fade .35s ease}
+section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ============ 镭射闪卡 ============ */
+.card{
+  --c:#2a2622; --mx:50%; --my:50%;
+  position:relative;width:210px;height:294px;flex:0 0 auto;
+  border-radius:14px;padding:12px;cursor:default;
+  display:flex;flex-direction:column;
+  background:
+    linear-gradient(158deg,#fffdf8 0%,#f6efe0 46%,#efe4cd 100%);
+  /* 实体厚度：右侧与底部层层叠出，再加落地投影 */
+  box-shadow:
+    1px 0 0 #e7dcc4, 2px 0 0 #ddd0b4, 3px 0 0 #d2c3a4,
+    0 1px 0 #e7dcc4, 0 2px 0 #ddd0b4, 0 3px 0 #d2c3a4,
+    0 4px 0 #c6b594,
+    0 10px 22px var(--shadow), 0 20px 40px rgba(60,45,25,.14);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+  user-select:none;transform-style:preserve-3d;
+}
+/* 卡面内印纹：细网点，营造纸质收藏卡质感 */
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background-image:radial-gradient(rgba(120,95,50,.10) .6px,transparent .6px);
+  background-size:4px 4px;opacity:.5;z-index:1;
+}
+/* 全息镭射膜：随角度流动的彩虹 + 光栅竖纹 + 跟随鼠标的亮斑 */
+.card .holo{
+  position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none;z-index:2;
+  opacity:.42;transition:opacity .3s;
+}
+/* 彩虹斜带：normal 混合，浅色纸面上真实显色，随动画扫过 */
+.card .holo::before{
+  content:"";position:absolute;inset:-60%;
+  background:conic-gradient(from 210deg at 50% 50%,
+    #ff2f66,#ff9d2f,#ffe95c,#3fe08f,#31c6ff,#7a5bff,#ff2f66);
+  filter:saturate(1.35);
+  -webkit-mask-image:linear-gradient(112deg,transparent 12%,#000 34%,#000 66%,transparent 88%);
+  mask-image:linear-gradient(112deg,transparent 12%,#000 34%,#000 66%,transparent 88%);
+  animation:holoFlow 6s linear infinite;
+}
+/* 光栅细纹 + 随鼠标移动的亮斑（screen 提亮不遮色） */
+.card .holo::after{
+  content:"";position:absolute;inset:0;mix-blend-mode:screen;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 1px,transparent 1px 3px),
+    radial-gradient(240px circle at var(--mx) var(--my),rgba(255,255,255,.95),rgba(255,255,255,.3) 30%,transparent 62%);
+}
+@keyframes holoFlow{to{transform:rotate(360deg)}}
+.card.red{--c:var(--red)}
+.card .corner,.card .mid{position:relative;z-index:3}
+.card .corner{position:absolute;line-height:1;color:var(--c);font-weight:700}
+.card .corner.t{top:11px;left:12px;text-align:center}
+.card .corner.b{bottom:11px;right:12px;text-align:center;transform:rotate(180deg)}
+.card .corner .r{display:block;font-size:20px}
+.card .corner .s{display:block;font-size:18px;margin-top:1px}
+.card .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8px}
+.card .bigsuit{font-size:52px;color:var(--c);opacity:.92;line-height:1;margin-bottom:8px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.card .name{font-size:19px;font-weight:700;letter-spacing:2px;color:var(--ink)}
+.card .rule{width:34px;height:2px;background:var(--gold);margin:10px auto}
+.card .sum{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.card.joker{background:linear-gradient(158deg,#fffdf4,#f6ead0)}
+.card.joker .bigsuit{font-size:40px;color:var(--gold)}
+
+/* 3D 倾斜：跟随鼠标 */
+.card.tilt{transition:transform .12s ease-out,box-shadow .3s}
+.card.tilt:hover,.card.flip{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-10px) scale(1.02);
+  box-shadow:
+    1px 0 0 #e7dcc4,2px 0 0 #ddd0b4,3px 0 0 #d2c3a4,0 4px 0 #c6b594,
+    0 22px 44px rgba(60,45,25,.3),0 0 26px rgba(255,225,150,.35);
+  z-index:30;
+}
+
+/* 悬停透明对话框 —— 落地方法论 */
+.bubble{
+  position:absolute;left:calc(100% + 16px);top:0;width:330px;z-index:60;
+  background:rgba(30,26,22,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#f6efe2;border:1px solid rgba(184,145,47,.5);border-radius:14px;
+  padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.35);
+  opacity:0;transform:translateX(-8px);pointer-events:none;transition:.22s;
+  text-align:left;cursor:default;
+}
+.card:hover .bubble,.card.flip .bubble{opacity:1;transform:none}
+.bubble .bt{font-size:16px;font-weight:700;letter-spacing:1px;color:#fff;margin-bottom:4px}
+.bubble .bk{font-size:11px;color:#d9b96a;letter-spacing:2px;margin-bottom:12px}
+.bubble ol{list-style:none;counter-reset:step}
+.bubble ol li{position:relative;padding-left:30px;margin-bottom:11px;font-size:13px;line-height:1.65;color:#ece3d3}
+.bubble ol li::before{
+  counter-increment:step;content:counter(step);
+  position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:12px;text-align:center;line-height:20px;font-weight:700;
+}
+.bubble .sig{
+  border-top:1px solid rgba(217,185,106,.35);margin-top:12px;padding-top:12px;
+  font-size:12.5px;line-height:1.6;color:#f0d898;
+}
+.bubble .sig b{color:#fff}
+.bubble .src{margin-top:10px;font-size:11px;color:#b9ae9c;line-height:1.5}
+.bubble .src q{color:#d8cdb8}
+
+/* 牌背 */
+.cardback{
+  width:210px;height:294px;border-radius:14px;flex:0 0 auto;
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px),
+    linear-gradient(160deg,#a52b2e,#6f171a);
+  border:6px solid var(--paper);
+  box-shadow:1px 0 0 #c6b594,0 3px 0 #c6b594,0 10px 22px var(--shadow);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+.cardback::after{
+  content:"";position:absolute;inset:-50%;
+  background:conic-gradient(from 0deg,transparent,rgba(255,220,150,.35),transparent 30%,rgba(140,220,255,.25),transparent 60%);
+  animation:holoFlow 9s linear infinite;mix-blend-mode:screen;
+}
+.cardback .emblem{
+  width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.75);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  color:#fff;font-size:34px;letter-spacing:4px;line-height:1.3;position:relative;z-index:2;
+}
+
+/* ===== 每日抽牌 ===== */
+.draw-stage{display:flex;flex-direction:column;align-items:center;gap:22px;padding:20px 0}
+.flipbox{perspective:1200px;width:210px;height:294px}
+.flipin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s;transform:rotateY(180deg)}
+.flipbox.show .flipin{transform:rotateY(0)}
+.face{position:absolute;inset:0;backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.btn{
+  font-family:inherit;cursor:pointer;border:none;border-radius:26px;
+  padding:13px 34px;font-size:15px;letter-spacing:2px;color:#fff;
+  background:var(--red);box-shadow:0 6px 16px var(--shadow);transition:.2s;
+}
+.btn:hover{background:var(--red2);transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--red);box-shadow:none}
+.draw-tip{color:var(--ink2);font-size:13px;text-align:center;max-width:560px;line-height:1.8}
+.draw-meta{text-align:center;color:var(--ink2);font-size:12px}
+
+/* ===== 场景破局 ===== */
+.battle{padding:10px 0}
+.qbox{
+  background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--red);
+  border-radius:12px;padding:22px 26px;margin-bottom:24px;box-shadow:0 4px 14px var(--shadow);
+}
+.qbox .label{font-size:12px;color:var(--red);letter-spacing:2px;margin-bottom:8px}
+.qbox h3{font-size:20px;line-height:1.6;font-weight:600}
+.qbox .hint{font-size:12px;color:var(--ink2);margin-top:10px}
+.hand{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:16px 0}
+.hand .card{cursor:pointer}
+.hand .card.picked{outline:3px solid var(--gold)}
+.hand .card.wrong{outline:3px solid #999;filter:grayscale(.5)}
+.hand .card.right{outline:3px solid #3f8f5f}
+.battle-result{margin-top:22px;text-align:center;font-size:16px;min-height:30px;line-height:1.8}
+.battle-result b{color:var(--red)}
+.scoreboard{text-align:center;color:var(--ink2);font-size:13px;margin-top:10px}
+
+/* ===== 赌神展牌 ===== */
+.fan-wrap{padding:6px 0}
+.fan-stage{
+  position:relative;height:430px;border-radius:18px;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 120%,rgba(163,40,43,.22),transparent 60%),
+    radial-gradient(ellipse at 50% 0%,rgba(184,145,47,.16),transparent 55%),
+    linear-gradient(180deg,#241e1a,#151110);
+  border:1px solid #3a3129;box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 10px 30px var(--shadow);
+  display:flex;align-items:flex-end;justify-content:center;perspective:1400px;
+}
+.fan-stage::before{ /* 桌面金色光环 */
+  content:"";position:absolute;left:50%;bottom:-120px;transform:translateX(-50%);
+  width:760px;height:280px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(212,175,90,.18),transparent 65%);
+  pointer-events:none;
+}
+.fan-card{
+  position:absolute;bottom:52px;left:50%;
+  width:150px;height:210px;
+  transform-origin:50% 320px;
+  transform:translateX(-50%) rotate(calc(var(--off,0) * var(--step,5deg) * var(--spread,0)));
+  transition:transform .55s cubic-bezier(.22,.85,.25,1);
+  will-change:transform;
+}
+.fan-card .card{
+  width:150px;height:210px;padding:9px;border-radius:11px;
+  box-shadow:1px 0 0 #b8a784,0 2px 0 #b8a784,0 3px 0 #9d8b68,0 8px 16px rgba(0,0,0,.5);
+}
+.fan-card .card::before{border-radius:11px}
+.fan-card .holo{border-radius:11px;opacity:.78}
+.fan-card .corner .r{font-size:15px}
+.fan-card .corner .s{font-size:13px}
+.fan-card .corner.t{top:8px;left:9px}
+.fan-card .corner.b{bottom:8px;right:9px}
+.fan-card .bigsuit{font-size:34px;margin-bottom:4px}
+.fan-card .name{font-size:13px;letter-spacing:1px}
+.fan-card .rule{width:24px;margin:6px auto}
+.fan-card .sum{font-size:9px;line-height:1.4}
+.fan-card:hover{z-index:99 !important}
+.fan-card:hover .card{transform:translateY(-26px) scale(1.06);box-shadow:1px 0 0 #cbb88f,0 3px 0 #a8916a,0 18px 32px rgba(0,0,0,.6),0 0 28px rgba(255,220,140,.5)}
+/* 镭射齐闪 */
+.fan-stage.flash .fan-card .holo::before{animation:flashSpin .7s ease-out}
+.fan-stage.flash .fan-card .holo::after{animation:flashGlare .7s ease-out}
+@keyframes flashSpin{0%{filter:saturate(3.2) brightness(2)}100%{filter:saturate(1.35) brightness(1)}}
+@keyframes flashGlare{0%{opacity:1}100%{opacity:1}}
+
+.fan-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:20px 0 8px}
+.fan-controls .grp{display:flex;gap:8px;align-items:center}
+.fan-controls .lab{font-size:12px;color:var(--ink2);letter-spacing:1px}
+.mini{
+  font-family:inherit;font-size:13px;cursor:pointer;padding:8px 16px;border-radius:20px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink2);transition:.2s;
+}
+.mini:hover{border-color:var(--red);color:var(--red)}
+.mini.on{background:var(--red);border-color:var(--red);color:#fff}
+.mini.gold.on{background:var(--gold);border-color:var(--gold)}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{width:220px;accent-color:var(--red);cursor:pointer}
+.fan-hint{text-align:center;color:var(--ink2);font-size:12px;line-height:1.8;margin-top:6px}
+.fan-tip{
+  position:fixed;z-index:200;width:320px;pointer-events:none;
+  background:rgba(30,26,22,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#f6efe2;border:1px solid rgba(184,145,47,.55);border-radius:14px;padding:16px 18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;transform:translateY(6px);transition:.15s;
+}
+.fan-tip.show{opacity:1;transform:none}
+.fan-tip .t{font-size:15px;font-weight:700;color:#fff;margin-bottom:3px}
+.fan-tip .k{font-size:10px;color:#d9b96a;letter-spacing:2px;margin-bottom:10px}
+.fan-tip ol{list-style:none;counter-reset:s}
+.fan-tip ol li{position:relative;padding-left:26px;margin-bottom:8px;font-size:12px;line-height:1.55;color:#ece3d3}
+.fan-tip ol li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;text-align:center;line-height:18px;font-weight:700}
+.fan-tip .sig{border-top:1px solid rgba(217,185,106,.35);margin-top:10px;padding-top:10px;font-size:12px;color:#f0d898;line-height:1.5}
+
+/* ===== 图鉴 ===== */
+.gallery-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.suit-group{margin-bottom:34px}
+.suit-title{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.suit-title .s{font-size:28px}
+.suit-title .n{font-size:18px;font-weight:700;letter-spacing:2px}
+.suit-title .d{font-size:13px;color:var(--ink2)}
+.grid{display:flex;flex-wrap:wrap;gap:22px;padding:8px 0}
+.grid .card.undiscovered{background:linear-gradient(160deg,#e7ddc9,#ddd0b6);color:#a89b84;box-shadow:0 4px 0 #c6b594,0 8px 18px var(--shadow)}
+.grid .card.undiscovered .mid>*{opacity:.35}
+.grid .card.undiscovered .holo{opacity:0}
+.toggle{font-size:13px;color:var(--red);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:inherit}
+
+footer{text-align:center;color:var(--ink2);font-size:12px;margin-top:40px;line-height:1.8}
+
+@media(max-width:720px){
+  header h1{font-size:23px}
+  .bubble{left:0;top:calc(100% + 10px);width:min(330px,88vw)}
+  .qbox h3{font-size:17px}
+  .hand{gap:20px}
+  .fan-stage{height:360px}
+  .fan-card{transform-origin:50% 250px}
+  .slider input{width:150px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">毛 选 方 法 论</div>
+    <h1>五十四张<em>思维武器</em></h1>
+    <p>把毛泽东选集里看问题、做事情的方法，炼成一副能随时抽出来用的<strong>镭射收藏卡</strong>。</p>
+    <p style="font-size:12px;margin-top:6px;color:#a89b84">牌面是结论 · 悬停卡牌看可落地的执行步骤 · 赌神展牌一拉成条</p>
+  </header>
+
+  <nav>
+    <button data-tab="draw" class="on">① 每日一抽</button>
+    <button data-tab="fan">② 赌神展牌</button>
+    <button data-tab="battle">③ 场景破局</button>
+    <button data-tab="gallery">④ 卡牌图鉴</button>
+  </nav>
+
+  <div class="progress">
+    <span>收集进度</span>
+    <div class="bar"><i id="pbar"></i></div>
+    <span id="ptext">0 / 54</span>
+  </div>
+
+  <section id="draw" class="on">
+    <div class="draw-stage">
+      <div class="flipbox" id="flipbox">
+        <div class="flipin">
+          <div class="face back"><div class="cardback"><div class="emblem">思维<br>武器</div></div></div>
+          <div class="face front" id="drawFront"></div>
+        </div>
+      </div>
+      <button class="btn" id="drawBtn">抽 一 张</button>
+      <div class="draw-meta" id="drawMeta">今天的方法，抽出来就要用</div>
+      <div class="draw-tip" id="drawTip">鼠标移到卡牌上（手机点击卡牌），查看这一招具体怎么落地、怎么判断自己做对了。移动鼠标，卡面镭射会随角度流光。</div>
+    </div>
+  </section>
+
+  <section id="fan">
+    <div class="fan-wrap">
+      <div class="fan-stage" id="fanStage"></div>
+      <div class="fan-controls">
+        <div class="grp">
+          <button class="btn" id="fanOpen">唰 · 展开</button>
+          <button class="btn ghost" id="fanClose">收 · 叠合</button>
+          <button class="mini gold" id="fanFlash">✦ 镭射齐闪</button>
+        </div>
+      </div>
+      <div class="fan-controls">
+        <div class="slider"><span class="lab">拉伸</span><input type="range" id="fanRange" min="0" max="100" value="0"><span class="lab" id="fanPct">0%</span></div>
+        <div class="grp" id="fanGroups">
+          <button class="mini on" data-g="S">♠ 黑桃</button>
+          <button class="mini" data-g="H">♥ 红桃</button>
+          <button class="mini" data-g="C">♣ 梅花</button>
+          <button class="mini" data-g="D">♦ 方块</button>
+          <button class="mini" data-g="J">★ 王牌</button>
+          <button class="mini" data-g="ALL">整副</button>
+        </div>
+      </div>
+      <div class="fan-hint">默认一摞叠合，点「展开」或拖动滑块，像赌神一样拉成一条长扇；把鼠标移到展开的牌上，看这张牌怎么落地。</div>
+    </div>
+  </section>
+
+  <section id="battle">
+    <div class="battle">
+      <div class="qbox">
+        <div class="label" id="qLabel">困局 01 / 18</div>
+        <h3 id="qText"></h3>
+        <div class="hint">从下面四张牌里，打出你认为最能破这一局的一张。点选后即刻判定。</div>
+      </div>
+      <div class="hand" id="hand"></div>
+      <div class="battle-result" id="bResult"></div>
+      <div class="scoreboard" id="scoreboard"></div>
+      <div style="text-align:center;margin-top:18px"><button class="btn ghost" id="nextQ">换一局 →</button></div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="gallery-head">
+      <div style="font-size:14px;color:var(--ink2)">四大门类 · 悬停每张牌查看落地步骤</div>
+      <button class="toggle" id="toggleAll">显示 / 隐藏未收集牌面</button>
+    </div>
+    <div id="galleryBody"></div>
+  </section>
+
+  <footer>
+    引用均据《毛泽东选集》原文核对并标注篇名年份 · 落地步骤为编写提炼，与原文分开呈现<br>
+    单个 HTML 文件 · 离线可用 · 进度保存在本机浏览器
+  </footer>
+</div>
+
+<div class="fan-tip" id="fanTip"></div>
+
+<script>
+/* 毛选方法论卡牌 · 54 张完整版数据源
+ * 字段：id, suit, rank, name, summary, quote, source, method[], signal, scenario, tags[]
+ * 说明：quote 为原文原句（已逐条核对出处），method 为可执行落地步骤，二者严格区分。
+ */
+const SUITS = {
+  S: { key: 'S', name: '认识与思维', symbol: '♠', color: 'black', desc: '如何看懂一件事' },
+  H: { key: 'H', name: '调查与研究', symbol: '♥', color: 'red', desc: '如何摸清真实情况' },
+  C: { key: 'C', name: '决策与执行', symbol: '♣', color: 'black', desc: '如何做决定并落地' },
+  D: { key: 'D', name: '修养与成长', symbol: '♦', color: 'red', desc: '如何让自己变强' }
+};
+
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+const CARDS = [
+  /* ========== ♠ 认识与思维（13） ========== */
+  {
+    id:'S-A', suit:'S', rank:'A', name:'实事求是',
+    summary:'一切从实际出发，而不是从愿望出发',
+    quote:'“实事”就是客观存在着的一切事物，“是”就是客观事物的内部联系，即规律性，“求”就是我们去研究。',
+    source:'《改造我们的学习》· 1941',
+    method:['把“我认为”和“事实是”分两栏写下来，凡右栏空白的判断一律标为待验证。','只带着右栏的问题去接触现实：一次访谈、一份数据、一次小试验。','用结果改写左栏，写不出“哪个事实改变了我”就说明还没求真。'],
+    signal:'能明确指出一条被事实推翻的旧判断。',
+    scenario:'做方案时全凭经验拍脑袋，结果反复返工。',
+    tags:['认知','决策','复盘']
+  },
+  {
+    id:'S-2', suit:'S', rank:'2', name:'具体问题具体分析',
+    summary:'不同的问题，不能用同一把尺子量',
+    quote:'马克思主义的最本质的东西，马克思主义的活的灵魂，就在于具体地分析具体的情况。',
+    source:'《矛盾论》· 1937（引列宁语并申明）',
+    method:['先写下这件事的时间、地点、对象三个具体条件。','问“哪一条是它独有的”，把通用经验里不适用的部分划掉。','针对独有条件设计动作，而不是套用上次的模板。'],
+    signal:'你的方案里至少有一条只适用于眼前这件事。',
+    scenario:'照搬别人的成功经验到自己的团队，效果适得其反。',
+    tags:['认知','方法','灵活']
+  },
+  {
+    id:'S-3', suit:'S', rank:'3', name:'抓主要矛盾',
+    summary:'先解决那个牵一发动全身的问题',
+    quote:'在复杂的事物的发展过程中，有许多的矛盾存在，其中必有一种是主要的矛盾，由于它的存在和发展规定或影响着其他矛盾的存在和发展。',
+    source:'《矛盾论》· 1937',
+    method:['把眼前所有问题摊开写成一张清单。','逐条追问：解决它，其他问题会不会跟着松动？只留答案为“是”的。','把当天精力最好的整块时间全给它，其余明确搁置。'],
+    signal:'两周后其余问题出现连带松动；若毫无变化，说明抓错了。',
+    scenario:'任务缠身、忙了一整天却觉得什么都没推进。',
+    tags:['决策','聚焦','效率']
+  },
+  {
+    id:'S-4', suit:'S', rank:'4', name:'矛盾的主要方面',
+    summary:'看清一件事的性质，由占支配地位的那一面决定',
+    quote:'事物的性质，主要地是由取得支配地位的矛盾的主要方面所规定的。',
+    source:'《矛盾论》· 1937',
+    method:['列出这件事“好”与“坏”两面的证据，各写三条。','判断哪一面正在变大、哪一面正在变小，而非只看眼前大小。','按“正在变大的那一面”定基调，决定投入还是撤出。'],
+    signal:'你能说清判断依据的是趋势，而不是一时的表象。',
+    scenario:'纠结一份工作该不该继续，好坏两边都能列出一堆理由。',
+    tags:['认知','判断','趋势']
+  },
+  {
+    id:'S-5', suit:'S', rank:'5', name:'内因与外因',
+    summary:'变化靠内因，外因只是条件',
+    quote:'唯物辩证法认为外因是变化的条件，内因是变化的根据，外因通过内因而起作用。',
+    source:'《矛盾论》· 1937',
+    method:['遇到挫折，先写下至少三条自己这边的可控原因。','再写外部原因，问“同样的外部条件下为何有人做得更好”。','把行动全部押在可控原因上，外部只作为调整预案。'],
+    signal:'你的改进清单里，可控项多于不可控项。',
+    scenario:'项目失败后成一味抱怨环境、资源、运气。',
+    tags:['认知','成长','责任']
+  },
+  {
+    id:'S-6', suit:'S', rank:'6', name:'透过现象看本质',
+    summary:'感觉只解决现象，理论才解决本质',
+    quote:'感觉到了的东西，我们不能立刻理解它，只有理解了的东西才更深刻地感觉它。感觉只解决现象问题，理论才解决本质问题。',
+    source:'《实践论》· 1937',
+    method:['先记录你“看到的现象”，不急着解释。','连问三个“为什么”，直到触及可重复的机制。','把机制写成一句能被验证或推翻的判断。'],
+    signal:'你的解释能预测下一次同类事件的结果。',
+    scenario:'用户流失上升，看到的是表面抱怨，找不到根因。',
+    tags:['认知','分析','根因']
+  },
+  {
+    id:'S-7', suit:'S', rank:'7', name:'去粗取精，去伪存真',
+    summary:'把零散信息加工成可靠判断',
+    quote:'将丰富的感觉材料加以去粗取精、去伪存真、由此及彼、由表及里的改造制作工夫，造成概念和理论的系统。',
+    source:'《实践论》· 1937',
+    method:['把收集到的信息逐条标注：来源、是否可核实。','删去不能核实的，合并重复的，只留下能相互印证的。','从剩余信息里提炼一条能解释全部证据的结论。'],
+    signal:'剩下的每条信息都能指向你的结论，没有反例被你回避。',
+    scenario:'资料一大堆，越看越乱，写不出结论。',
+    tags:['认知','研究','信息']
+  },
+  {
+    id:'S-8', suit:'S', rank:'8', name:'实践是检验真理的唯一标准',
+    summary:'对不对，做了才知道',
+    quote:'判定认识或理论之是否真理，不是依主观上觉得如何而定，而是依客观上社会实践的结果如何而定。真理的标准只能是社会的实践。',
+    source:'《实践论》· 1937',
+    method:['把争议观点改写成一句可验证的预测。','设计一个成本最低、能直接检验它的动作。','按事先约定的标准判定成败，不事后改口径。'],
+    signal:'争论结束时，你们看的是同一个结果，而不是同一份口才。',
+    scenario:'团队为一个方案争论不休，谁也说服不了谁。',
+    tags:['认知','验证','决策']
+  },
+  {
+    id:'S-9', suit:'S', rank:'9', name:'认识的总过程',
+    summary:'实践—认识—再实践，循环上升',
+    quote:'实践、认识、再实践、再认识，这种形式，循环往复以至无穷，而实践和认识之每一循环的内容，都比较地进到了高一级的程度。',
+    source:'《实践论》· 1937',
+    method:['做一轮：先行动、再总结、写下一条经验。','把这条经验立刻用到下一轮行动里。','每轮只改一个变量，记录它带来的差别。'],
+    signal:'第三轮的办法明显优于第一轮，且你说得出改了什么。',
+    scenario:'学了很多方法却从不回头修正，水平原地打转。',
+    tags:['认知','迭代','学习']
+  },
+  {
+    id:'S-10', suit:'S', rank:'10', name:'人的正确思想从实践中来',
+    summary:'脑子里的正确念头，都是做过之后才有的',
+    quote:'人的正确思想是从哪里来的？是从天上掉下来的吗？不是。是自己头脑里固有的吗？不是。人的正确思想，只能从社会实践中来。',
+    source:'《人的正确思想是从哪里来的？》· 1963',
+    method:['遇到“想不通”，停止空想，去做一件最小相关的事。','做完立刻记录：哪个念头是做之前没有的。','把新念头当作下一轮的起点，而不是终点。'],
+    signal:'你能举出一个“做过才明白”的具体认识。',
+    scenario:'卡在一个问题上苦思冥想多日，毫无进展。',
+    tags:['认知','实践','学习']
+  },
+  {
+    id:'S-J', suit:'S', rank:'J', name:'问题就是矛盾',
+    summary:'哪里有没解决的矛盾，哪里就有问题',
+    quote:'问题就是事物的矛盾。哪里有没有解决的矛盾，哪里就有问题。',
+    source:'《矛盾论》· 1937',
+    method:['把模糊的“不对劲”改写成一句具体的问题陈述。','找出这个问题里对立的双方各是什么。','明确哪一方该让步，形成可执行的动作。'],
+    signal:'你能用一句话说清问题，别人听后立刻知道该改什么。',
+    scenario:'感觉团队状态不对，却说不出问题到底在哪。',
+    tags:['认知','问题','分析']
+  },
+  {
+    id:'S-Q', suit:'S', rank:'Q', name:'反对本本主义',
+    summary:'上级的道理也要经过自己的审查',
+    quote:'不根据实际情况进行讨论和审察，一味盲目执行，这种单纯建立在“上级”观念上的形式主义的态度是很不对的。',
+    source:'《反对本本主义》· 1930',
+    method:['拿到指示先问：它依据的是什么情况？','对照自己现场的情况，列出相同点与不同点。','不同点部分先做小范围验证，再决定如何执行。'],
+    signal:'你执行时保留了本地判断，而不是原样照搬。',
+    scenario:'照着大公司的制度搬进小团队，处处水土不服。',
+    tags:['认知','独立','执行']
+  },
+  {
+    id:'S-K', suit:'S', rank:'K', name:'星星之火，可以燎原',
+    summary:'在微弱迹象里看见趋势',
+    quote:'它是站在海岸遥望海中已经看得见桅杆尖头了的一只航船，它是立于高山之巅远看东方已见光芒四射喷薄欲出的一轮朝日。',
+    source:'《星星之火，可以燎原》· 1930',
+    method:['记录三个正在变强的小信号，哪怕它们现在很弱。','为每个信号找出背后的增长机制。','在别人还在观望时，用小成本押注这个趋势。'],
+    signal:'半年后，当初的“小信号”变成了别人眼中的常识。',
+    scenario:'面对新机会，因为体量还小而犹豫不决。',
+    tags:['认知','趋势','胆识']
+  },
+
+  /* ========== ♥ 调查与研究（13） ========== */
+  {
+    id:'H-A', suit:'H', rank:'A', name:'没有调查，没有发言权',
+    summary:'不了解实情，就先别下判断',
+    quote:'没有调查，没有发言权。你对于某个问题没有调查，就停止你对于某个问题的发言权。',
+    source:'《反对本本主义》· 1930',
+    method:['发言前自问：这件事我亲自看过、问过、查过吗？','没有就先闭嘴，约一个当事人聊二十分钟。','把听到的原话记下来，再形成自己的看法。'],
+    signal:'你的意见里含有至少一条你亲自获得的一手信息。',
+    scenario:'开会时对不熟悉的业务指手画脚，被同事反驳。',
+    tags:['调查','认知','谦逊']
+  },
+  {
+    id:'H-2', suit:'H', rank:'2', name:'调查就是解决问题',
+    summary:'问题解不开，是因为情况还没摸透',
+    quote:'你对于那个问题不能解决吗？那末，你就去调查那个问题的现状和它的历史吧！你完完全全调查明白了，你对那个问题就有解决的办法了。',
+    source:'《反对本本主义》· 1930',
+    method:['停止在办公室里“想办法”，先出门接触真实场景。','把问题的现状和历史两条线分别问清楚。','材料够了，答案往往自己浮现，再动手解决。'],
+    signal:'你会发现解决办法不是“想”出来的，而是“查”出来的。',
+    scenario:'一个难题想了几天想不出，越想越焦虑。',
+    tags:['调查','问题','行动']
+  },
+  {
+    id:'H-3', suit:'H', rank:'3', name:'十月怀胎与一朝分娩',
+    summary:'结论产生于调查的末尾，不是开头',
+    quote:'一切结论产生于调查情况的末尾，而不是在它的先头。调查就像“十月怀胎”，解决问题就像“一朝分娩”。',
+    source:'《反对本本主义》· 1930',
+    method:['先把结论写在纸上封存，然后再去调查。','带着问题收集证据，逐条核对封存的结论。','调查结束后公开对照：哪些被证实，哪些被推翻。'],
+    signal:'你愿意公开承认至少一个原先的结论被证伪。',
+    scenario:'先有结论再找证据，只挑对自己有利的信息看。',
+    tags:['调查','偏置','严谨']
+  },
+  {
+    id:'H-4', suit:'H', rank:'4', name:'从群众中来，到群众中去',
+    summary:'把分散意见集中起来，再回到实践中检验',
+    quote:'凡属正确的领导，必须是从群众中来，到群众中去。将群众的意见集中起来，又到群众中去作宣传解释，化为群众的意见，使群众坚持下去，见之于行动。',
+    source:'《关于领导方法的若干问题》· 1943',
+    method:['先收集分散的原始意见，不修饰、不筛选。','归纳成几条系统主张，再拿回去让大家判断。','在行动中检验，改完再收集，形成循环。'],
+    signal:'最终方案里能找到好几个人原始意见的影子。',
+    scenario:'制定方案只听领导层，落地时基层普遍不买账。',
+    tags:['调查','协作','领导']
+  },
+  {
+    id:'H-5', suit:'H', rank:'5', name:'一般号召与个别指导结合',
+    summary:'面上铺开，点上突破',
+    quote:'我们共产党人无论进行何项工作，有两个方法是必须采用的，一是一般和个别相结合，二是领导和群众相结合。',
+    source:'《关于领导方法的若干问题》· 1943',
+    method:['先发出统一要求，让所有人知道方向。','亲自深入一两个具体单位，拿到一手经验。','用这个试点的经验去指导其余单位，而不是空喊口号。'],
+    signal:'你能拿出一个真实试点的细节来讲道理。',
+    scenario:'政策一竿子插到底，却没有任何地方先试过。',
+    tags:['调查','执行','试点']
+  },
+  {
+    id:'H-6', suit:'H', rank:'6', name:'解剖麻雀',
+    summary:'不必解剖所有麻雀，一两只就够',
+    quote:'任何领导人员，凡不从下级个别单位的个别人员、个别事件取得具体经验者，必不能向一切单位作普遍的指导。',
+    source:'《关于领导方法的若干问题》· 1943',
+    method:['从同类对象里挑一个有代表性的样本。','把这个样本从头到尾查透彻，不放过任何细节。','从这一个样本提炼出可推广的规律。'],
+    signal:'你的结论能解释同类其他对象，而不只是这一个。',
+    scenario:'想改进流程，却想把所有环节一次性全查一遍。',
+    tags:['调查','方法','样本']
+  },
+  {
+    id:'H-7', suit:'H', rank:'7', name:'胸中有数',
+    summary:'没有数量，就没有质量',
+    quote:'对情况和问题一定要注意到它们的数量方面，要有基本的数量的分析。任何质量都表现为一定的数量，没有数量也就没有质量。',
+    source:'《党委会的工作方法》· 1949',
+    method:['给每个关键判断配上至少一个数字。','弄清基本的统计和主要的百分比。','找到决定事物性质的数量界限，再下结论。'],
+    signal:'你的汇报里“大概、可能、差不多”明显减少了。',
+    scenario:'汇报里全是“效果不错”“提升明显”，却拿不出数据。',
+    tags:['调查','数据','严谨']
+  },
+  {
+    id:'H-8', suit:'H', rank:'8', name:'不耻下问，先做学生',
+    summary:'先向下请教，再下命令',
+    quote:'我们切不可强不知以为知，要“不耻下问”，要善于倾听下面干部的意见。先做学生，然后再做先生；先向下面干部请教，然后再下命令。',
+    source:'《党委会的工作方法》· 1949',
+    method:['到一个新岗位，先约一线的人逐个请教。','把他们的说法记下来，找出你不知道的部分。','等搞懂实情后再发表主张、下达指令。'],
+    signal:'你的第一个月主要是在提问，而不是在拍板。',
+    scenario:'空降新岗位，急于证明自己，开口就下结论。',
+    tags:['调查','谦逊','领导']
+  },
+  {
+    id:'H-9', suit:'H', rank:'9', name:'互通情报',
+    summary:'把彼此知道的情况互相通知、互相交流',
+    quote:'党委各委员之间要把彼此知道的情况互相通知、互相交流。这对于取得共同的语言是很重要的。',
+    source:'《党委会的工作方法》· 1949',
+    method:['定期把你知道的关键情况同步给相关的人。','主动询问别人掌握而你不知道的部分。','把分歧背后的信息差找出来，而不是急着争对错。'],
+    signal:'团队争论减少，因为大家掌握的情况趋于一致。',
+    scenario:'各部门各干各的，同样的信息反复问、反复错。',
+    tags:['调查','协作','沟通']
+  },
+  {
+    id:'H-10', suit:'H', rank:'10', name:'开调查会',
+    summary:'召集懂行的人，开一个真能把情况问清的会',
+    quote:'开调查会，是最简单易行又最忠实可靠的方法，我用这个方法得了很大的益处，这是比较什么大学还要高明的学校。',
+    source:'《〈农村调查〉的序言和跋》· 1941',
+    method:['只请真正有经验、了解实情的人，不凑人数。','每次聚焦一个具体问题，问细节、问过程、问原委。','让与会者充分讲，你只记录、不抢话。'],
+    signal:'会后你能复述出几条你原本完全不知道的细节。',
+    scenario:'开会全是汇报成绩，问不到真实情况。',
+    tags:['调查','方法','倾听']
+  },
+  {
+    id:'H-J', suit:'H', rank:'J', name:'分辨敌友',
+    summary:'先弄清谁是真正的朋友，谁是真正的对手',
+    quote:'谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。',
+    source:'《中国社会各阶级的分析》· 1925',
+    method:['列出这件事的所有相关方。','逐个判断：谁支持你、谁反对你、谁在中间摇摆。','团结可团结的，稳住中间的，集中应对真正对立的。'],
+    signal:'你的支持者名单变长了，对手名单变短了。',
+    scenario:'推动改革四面树敌，把本来可以团结的人也推开了。',
+    tags:['调查','策略','协作']
+  },
+  {
+    id:'H-Q', suit:'H', rank:'Q', name:'眼见为实',
+    summary:'亲口吃一吃，才知道梨子的滋味',
+    quote:'你要知道梨子的滋味，你就得变革梨子，亲口吃一吃。一切真知都是从直接经验发源的。',
+    source:'《实践论》· 1937',
+    method:['对道听途说的结论，标记“待亲自验证”。','安排一次最低成本的亲身体验。','用自己的感受修正二手信息，再决定信不信。'],
+    signal:'你至少有件事从“听说”变成了“做过”。',
+    scenario:'听别人说某工具很好用，却一直没试，反复纠结。',
+    tags:['调查','实践','验证']
+  },
+  {
+    id:'H-K', suit:'H', rank:'K', name:'不做“知识里手”',
+    summary:'一知半解还自封天下第一，最可笑',
+    quote:'世上最可笑的是那些“知识里手”，有了道听途说的一知半解，便自封为“天下第一”，适足见其不自量而已。知识的问题是一个科学问题，来不得半点的虚伪和骄傲。',
+    source:'《实践论》· 1937',
+    method:['说“我懂”之前，先问自己能否讲出底层原理。','找出这个领域你答不出的三个问题。','把这三个问题作为下一步学习的目标。'],
+    signal:'你开始频繁说“这部分我还不清楚”。',
+    scenario:'略懂皮毛就在团队里充当专家，逐渐失去信任。',
+    tags:['调查','谦逊','学习']
+  },
+
+  /* ========== ♣ 决策与执行（13） ========== */
+  {
+    id:'C-A', suit:'C', rank:'A', name:'集中优势兵力',
+    summary:'集中绝对优势，打一个薄弱点',
+    quote:'集中优势兵力、各个歼灭敌人的作战方法，不但必须应用于战役的部署方面，而且必须应用于战术的部署方面。',
+    source:'《集中优势兵力，各个歼灭敌人》· 1946',
+    method:['把有限资源集中到一个目标上，而不是平均分配给五个。','选择最容易突破、回报最明确的那个点。','以多打少，速战速决，拿下后再投入下一个。'],
+    signal:'你在关键目标上的投入，是其他目标的数倍。',
+    scenario:'精力被平均摊到五个目标，五个都做成半吊子。',
+    tags:['决策','聚焦','执行']
+  },
+  {
+    id:'C-2', suit:'C', rank:'2', name:'弹钢琴',
+    summary:'抓中心工作，同时照顾其他方面',
+    quote:'党委要抓紧中心工作，又要围绕中心工作而同时开展其他方面的工作。十个指头的动作要有节奏，要互相配合。',
+    source:'《党委会的工作方法》· 1949',
+    method:['列出当前所有“指头”，标出哪一个是中心。','为中心工作分配主要精力，其余按节奏轻点。','定期检视：有没有哪个指头长期没动、快出问题。'],
+    signal:'中心任务推进了，其他事情也没塌方。',
+    scenario:'为了赶一个项目，其他所有事情全部失控。',
+    tags:['决策','统筹','执行']
+  },
+  {
+    id:'C-3', suit:'C', rank:'3', name:'抓紧',
+    summary:'抓而不紧，等于不抓',
+    quote:'抓而不紧，等于不抓。什么东西只有抓得很紧，毫不放松，才能抓住。',
+    source:'《党委会的工作方法》· 1949',
+    method:['把任务拆成有明确截止时间的动作。','设定固定的检查点，跟踪到结果闭合。','没闭合就一直挂在手上，不换目标。'],
+    signal:'每件事都有明确的“完成了”标准，而不是差不多。',
+    scenario:'任务布置下去就不管，到截止日期才发现没做。',
+    tags:['决策','执行','闭环']
+  },
+  {
+    id:'C-4', suit:'C', rank:'4', name:'用不同方法解决不同矛盾',
+    summary:'一把钥匙不开所有的锁',
+    quote:'用不同的方法去解决不同的矛盾，这是马克思列宁主义者必须严格地遵守的一个原则。',
+    source:'《矛盾论》· 1937',
+    method:['先分辨这件事属于哪一类矛盾。','为每一类矛盾匹配专门的处理办法。','拒绝把上次的成功公式到处硬套。'],
+    signal:'面对不同问题，你的做法确实不一样。',
+    scenario:'用同一套话术对待所有客户，有人买单有人翻脸。',
+    tags:['决策','方法','灵活']
+  },
+  {
+    id:'C-5', suit:'C', rank:'5', name:'持久战',
+    summary:'胜利属于能熬过相持阶段的人',
+    quote:'持久战必须经过战略防御、战略相持和战略反攻三个阶段，其中，战略相持阶段的时间将相当长，遇到的困难也将最多。',
+    source:'《论持久战》· 1938',
+    method:['先判断自己处在防御、相持还是反攻阶段。','相持阶段不追求速胜，重点在保存实力、积累条件。','把长期目标拆成能持续推进的阶段任务。'],
+    signal:'最难熬的阶段你没有放弃，且实力还在增长。',
+    scenario:'做长期的事，看不到即时反馈就想放弃。',
+    tags:['决策','耐心','战略']
+  },
+  {
+    id:'C-6', suit:'C', rank:'6', name:'兵民是胜利之本',
+    summary:'真正的力量，藏在愿意支持你的人里',
+    quote:'战争的伟力之最深厚的根源，存在于民众之中。',
+    source:'《论持久战》· 1938',
+    method:['搞清楚你要靠谁成事，列出关键的支持者。','主动满足他们的利益，而不只是要求他们付出。','把你的目标变成大家共同的目标。'],
+    signal:'遇到难处时，有人主动站出来帮你。',
+    scenario:'凡事只靠自己硬扛，从不经营支持力量。',
+    tags:['决策','协作','根基']
+  },
+  {
+    id:'C-7', suit:'C', rank:'7', name:'把问题摆到桌面上',
+    summary:'有意见当面讲，不背后议论',
+    quote:'有了问题就开会，摆到桌面上来讨论，规定它几条，问题就解决了。有问题而不摆到桌面上来，就会长期不得解决。',
+    source:'《党委会的工作方法》· 1949',
+    method:['把真正的问题写成明确的议题，提前发出。','会上当面把分歧讲透，形成几条明确结论。','形成决议后对外口径一致，不再背后议论。'],
+    signal:'困扰很久的问题，在一次会议里有了明确结论。',
+    scenario:'矛盾长期积压，背后议论不断，问题始终不解决。',
+    tags:['决策','沟通','团队']
+  },
+  {
+    id:'C-8', suit:'C', rank:'8', name:'安民告示',
+    summary:'开会先通知，让人有准备',
+    quote:'开会要事先通知，像出安民告示一样，让大家知道要讨论什么问题，解决什么问题，并且早作准备。',
+    source:'《党委会的工作方法》· 1949',
+    method:['开会前把议题、目标、需准备的材料提前发下去。','明确这次会议要产出什么结论。','不做无准备的临时会议。'],
+    signal:'会议时间明显缩短，结论更明确。',
+    scenario:'临时召集会议，大家一脸茫然，讨论发散。',
+    tags:['决策','沟通','效率']
+  },
+  {
+    id:'C-9', suit:'C', rank:'9', name:'原则性与灵活性',
+    summary:'大方向不动摇，具体做法可以变',
+    quote:'当着某一件事情要做，但是还没有方针、方法、计划或政策的时候，确定方针、方法、计划或政策，也就是主要的决定的东西。',
+    source:'《矛盾论》· 1937',
+    method:['先定死不可让步的原则底线，写清楚。','在底线之内列出所有可变通的做法。','遇到阻力时在方法上变，不在原则上退。'],
+    signal:'你既守住了底线，又找到了新路径。',
+    scenario:'要么死守教条寸步难行，要么一让步就丢掉根本。',
+    tags:['决策','原则','灵活']
+  },
+  {
+    id:'C-10', suit:'C', rank:'10', name:'反对平均主义',
+    summary:'平均用力，等于什么都没抓好',
+    quote:'不能把过程中所有的矛盾平均看待，必须把它们区别为主要的和次要的两类，着重于捉住主要的矛盾。',
+    source:'《矛盾论》· 1937',
+    method:['给任务按重要性排序，明确主次。','资源按主次分配，拉开差距而不是人人有份。','定期复核排序，随形势变化调整。'],
+    signal:'最重要的事拿到了最好的资源和时间。',
+    scenario:'奖金、时间、人力人人平均，导致关键任务没资源。',
+    tags:['决策','聚焦','分配']
+  },
+  {
+    id:'C-J', suit:'C', rank:'J', name:'照顾全局',
+    summary:'不谋全局者，不足谋一域',
+    quote:'战争的胜败的主要和首先的问题，是对于全局和各阶段的关照得好或关照得不好。指挥全局的人，最要紧的，是把自己的注意力摆在照顾战争的全局上面。',
+    source:'《中国革命战争的战略问题》· 1936',
+    method:['做任何局部决策前，先画出全局的尺度。','问这个决定对其他部分会带来什么连锁影响。','当局部与全局冲突时，局部服从全局。'],
+    signal:'你的决定在局部最优的同时，没有损害整体。',
+    scenario:'单个部门优化了指标，却拖累了整个公司。',
+    tags:['决策','全局','战略']
+  },
+  {
+    id:'C-Q', suit:'C', rank:'Q', name:'不打无准备之仗',
+    summary:'不打无准备之仗，不打无把握之仗',
+    quote:'不打无准备之仗，不打无把握之仗，每战都应力求有准备，力求在敌我条件对比下有胜利的把握。',
+    source:'《目前形势和我们的任务》· 1947',
+    method:['行动前列出取胜所需的三个必要条件。','逐项确认条件是否具备，缺什么补什么。','条件不具备时宁可等待，不贸然出手。'],
+    signal:'你的行动建立在算清胜负手之上，而不是赌运气。',
+    scenario:'一时冲动做重大决定，事后才发现准备不足。',
+    tags:['决策','准备','稳健']
+  },
+  {
+    id:'C-K', suit:'C', rank:'K', name:'各个击破',
+    summary:'化整为零，把大难题切成能赢的小仗',
+    quote:'得手后，依情况，或者再歼敌军一个旅至几个旅；或者收兵休整，准备再战，各个歼灭该敌。',
+    source:'《集中优势兵力，各个歼灭敌人》· 1946',
+    method:['把庞大的目标切成多个独立的小目标。','每次只集中力量打一个，赢了再打下一个。','每赢一场就补充资源、恢复士气。'],
+    signal:'原本吓人的大目标，被你一场一场地啃下来。',
+    scenario:'面对一个大项目望而生畏，迟迟无法启动。',
+    tags:['决策','拆解','执行']
+  },
+
+  /* ========== ♦ 修养与成长（13） ========== */
+  {
+    id:'D-A', suit:'D', rank:'A', name:'为人民服务',
+    summary:'把别人放在心上，路才能走得远',
+    quote:'因为我们是为人民服务的，所以，我们如果有缺点，就不怕别人批评指出。不管是什么人，谁向我们指出都行。',
+    source:'《为人民服务》· 1944',
+    method:['做事前先问：这件事对别人有什么好处。','主动找受你影响的人，问他们真实感受。','把批评当作改进入口，而不是冒犯。'],
+    signal:'有人愿意因为你的付出而主动回头找你。',
+    scenario:'做事只想着自己的收益，逐渐没人愿意合作。',
+    tags:['修养','利他','格局']
+  },
+  {
+    id:'D-2', suit:'D', rank:'2', name:'批评与自我批评',
+    summary:'经常检讨，抵抗思想上的灰尘',
+    quote:'对于我们，经常地检讨工作，在检讨中推广民主作风，不惧怕批评和自我批评，实行“知无不言，言无不尽”“言者无罪，闻者足戒”“有则改之，无则加勉”。',
+    source:'《论联合政府》· 1945',
+    method:['每周写下自己做得不好的三件事，不辩解。','主动请一个信任的人给你提一条真话。','针对批评拿出一条具体改进动作。'],
+    signal:'你收到的真话越来越多，而不是越来越少。',
+    scenario:'听不得不同意见，身边渐渐只剩附和之声。',
+    tags:['修养','复盘','成长']
+  },
+  {
+    id:'D-3', suit:'D', rank:'3', name:'坚持真理，修正错误',
+    summary:'对的坚持，错的快改',
+    quote:'共产党人必须随时准备坚持真理，因为任何真理都是符合于人民利益的；共产党人必须随时准备修正错误，因为任何错误都是不符合于人民利益的。',
+    source:'《论联合政府》· 1945',
+    method:['把“面子”和“事情对错”分开处理。','确认是对的事，顶住压力也要坚持。','确认是错的事，立刻改，不找借口拖延。'],
+    signal:'你能坦然说出“我错了，我改”。',
+    scenario:'明知错了还硬撑，或者对的也不敢坚持。',
+    tags:['修养','原则','勇气']
+  },
+  {
+    id:'D-4', suit:'D', rank:'4', name:'谦虚谨慎，戒骄戒躁',
+    summary:'成绩只是序幕，不是高潮',
+    quote:'务必使同志们继续地保持谦虚、谨慎、不骄、不躁的作风，务必使同志们继续地保持艰苦奋斗的作风。',
+    source:'《在中国共产党第七届中央委员会第二次全体会议上的报告》· 1949',
+    method:['取得成绩后，列出三条这次靠运气或他人帮助的因素。','把下一次目标定得比这次更高一档。','继续做那些让你成功的基本功，不摆资格。'],
+    signal:'顺境中你仍在进步，而不是开始吃老本。',
+    scenario:'刚有起色就开始飘，随后很快滑坡。',
+    tags:['修养','谦逊','作风']
+  },
+  {
+    id:'D-5', suit:'D', rank:'5', name:'艰苦奋斗',
+    summary:'条件越艰苦，越要靠自己动手',
+    quote:'中国革命是伟大的，但革命以后的路程更长，工作更伟大，更艰苦。务必使同志们继续地保持艰苦奋斗的作风。',
+    source:'《在中国共产党第七届中央委员会第二次全体会议上的报告》· 1949',
+    method:['资源不足时，先想“用现有条件能做什么”。','把大目标拆成今天就能动手的一小步。','用完成小事积累势能，而不是等待完美条件。'],
+    signal:'条件没变好，事情却在一点点往前挪。',
+    scenario:'总觉得条件不成熟，一等再等，错失时机。',
+    tags:['修养','坚韧','行动']
+  },
+  {
+    id:'D-6', suit:'D', rank:'6', name:'放下包袱，开动机器',
+    summary:'卸下精神负担，脑子才转得动',
+    quote:'如果我们既放下了包袱，又开动了机器，既是轻装，又会思索，那我们就会胜利。',
+    source:'《学习和时局》· 1944',
+    method:['写下你正在背的包袱：怕失败、怕评价、怕失去。','对每个包袱问“最坏会怎样”，把恐惧具体化。','把注意力从“别人怎么看”转到“问题怎么解”。'],
+    signal:'你会重新感到脑子清楚、手脚轻快。',
+    scenario:'患得患失、焦虑内耗，什么正事都做不下去。',
+    tags:['修养','心态','思考']
+  },
+  {
+    id:'D-7', suit:'D', rank:'7', name:'分析态度，不否定一切',
+    summary:'好里有坏，坏里有好',
+    quote:'对于任何问题应取分析态度，不要否定一切。我们许多同志缺乏分析的头脑，对于复杂事物，不愿作反复深入的分析研究，而爱作绝对肯定或绝对否定的简单结论。',
+    source:'《学习和时局》· 1944',
+    method:['避免“全好”或“全坏”的判断，强制各写三条。','把人和事分开评价，把过去和现在分开评价。','在分析清楚之前，不下彻底否定或肯定的结论。'],
+    signal:'你的评价里出现了“虽然……但是……”的具体分析。',
+    scenario:'一不顺心就全盘否定一个人或一段经历。',
+    tags:['修养','辩证','判断']
+  },
+  {
+    id:'D-8', suit:'D', rank:'8', name:'反对自由主义',
+    summary:'明哲保身，是对集体的腐蚀',
+    quote:'我们主张积极的思想斗争，因为它是达到党内和革命团体内的团结使之利于战斗的武器。每个共产党员和革命分子，应该拿起这个武器。',
+    source:'《反对自由主义》· 1937',
+    method:['遇到不对的事，先判断是否涉及原则。','涉及原则就在合适的场合明确提出，而不是“少说为佳”。','对事不对人，为团结和进步而争，不搞人身攻击。'],
+    signal:'团队里因为你的直言，少踩了一个本可避免的坑。',
+    scenario:'明知有问题却“事不关己高高挂起”，最后一起遭殃。',
+    tags:['修养','担当','团队']
+  },
+  {
+    id:'D-9', suit:'D', rank:'9', name:'惩前毖后，治病救人',
+    summary:'批评是为了团结，不是为了打倒',
+    quote:'实行惩前毖后、治病救人的方针，借以达到既要弄清思想又要团结同志这样两个目的。',
+    source:'《学习和时局》· 1944',
+    method:['指出问题时，同时给出改进的路径。','把人和错误分开：否定行为，不否定这个人。','目的是让对方变好并继续同行，而不是出局。'],
+    signal:'被你批评过的人，后来变得更愿意与你合作。',
+    scenario:'一批评就伤人，团队关系越来越紧张。',
+    tags:['修养','协作','领导']
+  },
+  {
+    id:'D-10', suit:'D', rank:'10', name:'知无不言，言无不尽',
+    summary:'把话说尽，把事做透',
+    quote:'实行“知无不言，言无不尽”“言者无罪，闻者足戒”“有则改之，无则加勉”这些中国人民的有益的格言。',
+    source:'《论联合政府》· 1945',
+    method:['该讲的意见一次讲清楚，不留半句。','说不出口的顾虑，写下来也要表达。','对别人的直言，先听尽、再判断。'],
+    signal:'重要信息没有因为“不好意思说”而被埋掉。',
+    scenario:'话到嘴边留半句，关键信息没传达到位。',
+    tags:['修养','沟通','坦诚']
+  },
+  {
+    id:'D-J', suit:'D', rank:'J', name:'改造主观世界',
+    summary:'在改变世界的同时，也改变自己',
+    quote:'通过实践而发现真理，又通过实践而证实真理和发展真理，改造主观世界和客观世界。',
+    source:'《实践论》· 1937',
+    method:['每完成一件大事，问“我本人因此发生了什么变化”。','找出这次暴露出的自身短板，列为下次练习重点。','把自我提升和做事情绑在一起，而非分开。'],
+    signal:'事情做成了，你也和开始时不一样了。',
+    scenario:'忙了很多事，能力却原地踏步。',
+    tags:['修养','成长','实践']
+  },
+  {
+    id:'D-Q', suit:'D', rank:'Q', name:'下定决心，不怕牺牲',
+    summary:'排除万难，去争取胜利',
+    quote:'下定决心，不怕牺牲，排除万难，去争取胜利。',
+    source:'《愚公移山》· 1945',
+    method:['把目标写成一句不可动摇的决心。','列出“万难”，逐个想对策而不是被吓退。','每天做一件推进它的事，直到完成。'],
+    signal:'在别人都放弃的地方，你多坚持了一步。',
+    scenario:'困难接连不断，信心一点点被磨掉。',
+    tags:['修养','坚韧','信念']
+  },
+  {
+    id:'D-K', suit:'D', rank:'K', name:'人固有一死',
+    summary:'活得有价值，比活得长更重要',
+    quote:'人固有一死，或重于泰山，或轻于鸿毛。为人民利益而死，就比泰山还重。',
+    source:'《为人民服务》· 1944',
+    method:['写下你希望别人如何评价你的一生。','问自己现在做的事是否朝那个方向。','把今天的一件小事，和那个更大的意义连起来。'],
+    signal:'你的日常选择开始体现你真正看重的价值。',
+    scenario:'忙碌却迷茫，说不清自己到底为什么而做。',
+    tags:['修养','价值','格局']
+  },
+
+  /* ========== 王牌（2） ========== */
+  {
+    id:'JOKER-S', suit:'JOKER', rank:'small', name:'实践—认识—再实践',
+    summary:'总纲：一切认识的循环上升',
+    quote:'实践、认识、再实践、再认识，这种形式，循环往复以至无穷，而实践和认识之每一循环的内容，都比较地进到了高一级的程度。这就是辩证唯物论的全部认识论。',
+    source:'《实践论》· 1937',
+    method:['行动一次，总结一条认识，再拿去指导下一次行动。','每一轮只改一个变量，看清因果关系。','把循环记录下来，看见自己的螺旋上升。'],
+    signal:'你能画出自己这条“越转越高”的螺旋。',
+    scenario:'想要一套能统摄所有方法论的根本心法。',
+    tags:['总纲','认知','实践']
+  },
+  {
+    id:'JOKER-B', suit:'JOKER', rank:'big', name:'实事求是',
+    summary:'总纲：整个思想路线的核心',
+    quote:'“实事”就是客观存在着的一切事物，“是”就是客观事物的内部联系，即规律性，“求”就是我们去研究。',
+    source:'《改造我们的学习》· 1941',
+    method:['遇到任何问题，先回到客观事实，而不是固有观念。','研究其中固有的、而非臆造的规律。','用规律指导行动，再用行动结果检验规律。'],
+    signal:'你做出的每个重大判断，都能追溯回具体事实。',
+    scenario:'想要一句话概括全部方法论的灵魂。',
+    tags:['总纲','思想路线','根本']
+  }
+];
+
+/* 场景破局题库：每个场景对应一组正确标签 */
+const SCENARIOS = [
+  { q:'任务多到无从下手，忙了一天却什么都没推进。', tags:['决策','聚焦'], answer:'S-3', tip:'解决那个牵一发动全身的主要矛盾。' },
+  { q:'做方案全凭经验拍脑袋，结果反复返工。', tags:['认知','决策'], answer:'S-A', tip:'先分清“我认为”和“事实是”。' },
+  { q:'照搬大公司制度到小团队，处处水土不服。', tags:['认知','独立'], answer:'S-Q', tip:'别人的经验要经过自己的审查。' },
+  { q:'开会时全凭想象对不熟悉的业务指手画脚。', tags:['调查','认知'], answer:'H-A', tip:'没有调查，就没有发言权。' },
+  { q:'一个难题想了几天想不出，越想越焦虑。', tags:['调查','行动'], answer:'H-2', tip:'问题解不开，是因为情况还没摸透。' },
+  { q:'汇报里全是“效果不错”，却拿不出一个数字。', tags:['调查','数据'], answer:'H-7', tip:'没有数量，就没有质量。' },
+  { q:'空降新岗位，急于证明自己，开口就下结论。', tags:['调查','谦逊'], answer:'H-8', tip:'先做学生，再做先生。' },
+  { q:'精力被平均摊到五个目标，五个都做成半吊子。', tags:['决策','聚焦'], answer:'C-A', tip:'集中优势兵力，打一个薄弱点。' },
+  { q:'为了赶一个项目，其他所有事情全部失控。', tags:['决策','统筹'], answer:'C-2', tip:'学会弹钢琴，十个指头都有节奏。' },
+  { q:'任务布置下去就不管，临到截止才发现没做。', tags:['决策','闭环'], answer:'C-3', tip:'抓而不紧，等于不抓。' },
+  { q:'矛盾长期积压，背后议论不断，问题始终不解决。', tags:['决策','沟通'], answer:'C-7', tip:'把问题摆到桌面上来。' },
+  { q:'做长期的事，看不到即时反馈就想放弃。', tags:['决策','耐心'], answer:'C-5', tip:'胜利属于熬过相持阶段的人。' },
+  { q:'听不得不同意见，身边渐渐只剩附和之声。', tags:['修养','复盘'], answer:'D-2', tip:'经常检讨，不惧怕批评和自我批评。' },
+  { q:'刚有起色就开始飘，随后很快滑坡。', tags:['修养','谦逊'], answer:'D-4', tip:'成绩只是序幕，不是高潮。' },
+  { q:'患得患失、焦虑内耗，正事一件都做不下去。', tags:['修养','心态'], answer:'D-6', tip:'放下包袱，才能开动机器。' },
+  { q:'明知错了还硬撑，对的也不敢坚持。', tags:['修养','勇气'], answer:'D-3', tip:'坚持真理，修正错误。' },
+  { q:'明知有问题却事不关己高高挂起，最后一起遭殃。', tags:['修养','担当'], answer:'D-8', tip:'反对自由主义，拿起思想斗争的武器。' },
+  { q:'一不顺心就全盘否定一个人或一段经历。', tags:['修养','辩证'], answer:'D-7', tip:'取分析态度，不要否定一切。' }
+];
+
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const CARD={}; CARDS.forEach(c=>CARD[c.id]=c);
+
+/* ---------- 存档 ---------- */
+const KEY='maoxuan_cards_v1';
+let state=Object.assign({collected:[],score:0,rounds:0,showAll:true}, load());
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function collect(id){if(!state.collected.includes(id)){state.collected.push(id);save();updateProgress()}}
+function updateProgress(){
+  $('#pbar').style.width=(state.collected.length/CARDS.length*100)+'%';
+  $('#ptext').textContent=state.collected.length+' / '+CARDS.length;
+}
+
+/* ---------- 卡牌渲染 ---------- */
+function cardHTML(c,extra=''){
+  const red = (c.suit==='H'||c.suit==='D');
+  const cls = c.suit==='JOKER' ? 'joker' : (red?'red':'');
+  const suitSym = c.suit==='JOKER' ? (c.rank==='big'?'★':'☆') : SUITS[c.suit].symbol;
+  const rankTxt = c.suit==='JOKER' ? (c.rank==='big'?'大':'小') : c.rank;
+  const steps=c.method.map(m=>'<li>'+m+'</li>').join('');
+  return `<div class="card ${cls} ${extra}" data-id="${c.id}">
+    <div class="holo"></div>
+    <div class="corner t"><span class="r">${rankTxt}</span><span class="s">${suitSym}</span></div>
+    <div class="mid">
+      <div class="bigsuit">${suitSym}</div>
+      <div class="name">${c.name}</div>
+      <div class="rule"></div>
+      <div class="sum">${c.summary}</div>
+    </div>
+    <div class="corner b"><span class="r">${rankTxt}</span><span class="s">${suitSym}</span></div>
+    <div class="bubble">
+      <div class="bt">落地方法论 · ${c.name}</div>
+      <div class="bk">可 执 行 · 可 落 地 · 有 反 馈</div>
+      <ol>${steps}</ol>
+      <div class="sig"><b>反馈信号：</b>${c.signal}</div>
+      <div class="src">原文：<q>${c.quote}</q> —— ${c.source}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 鼠标高光 + 3D 倾斜 ---------- */
+document.addEventListener('pointermove',e=>{
+  const c=e.target.closest('.card.tilt');
+  if(!c)return;
+  const r=c.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+  c.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+  c.style.setProperty('--my',(py*100).toFixed(1)+'%');
+  c.style.setProperty('--rx',((0.5-py)*12).toFixed(2)+'deg');
+  c.style.setProperty('--ry',((px-0.5)*14).toFixed(2)+'deg');
+});
+function armTilt(root){$$(root+' .card').forEach(c=>c.classList.add('tilt'))}
+
+/* ---------- 每日抽牌 ---------- */
+let lastDraw=null;
+function drawCard(){
+  const pool=CARDS.filter(c=>c.id!==lastDraw);
+  const c=pool[Math.floor(Math.random()*pool.length)];
+  lastDraw=c.id;
+  $('#drawFront').innerHTML=cardHTML(c);
+  armTilt('#drawFront');
+  $('#flipbox').classList.remove('show');
+  void $('#flipbox').offsetWidth;
+  requestAnimationFrame(()=>$('#flipbox').classList.add('show'));
+  $('#drawTip').innerHTML=`<b style="color:var(--red)">${c.name}</b> · ${c.summary}`;
+  $('#drawMeta').textContent='出处：'+c.source+'　已抽中即收入图鉴';
+  $('#drawFront .card').addEventListener('click',function(){this.classList.toggle('flip')});
+  collect(c.id);
+}
+$('#drawBtn').addEventListener('click',drawCard);
+
+/* ---------- 赌神展牌 ---------- */
+let fanGroup='S', fanSpread=0;
+function fanCardsOf(g){
+  if(g==='ALL')return CARDS.slice();
+  if(g==='J')return CARDS.filter(c=>c.suit==='JOKER');
+  return CARDS.filter(c=>c.suit===g);
+}
+function renderFan(){
+  const list=fanCardsOf(fanGroup), n=list.length;
+  const step = n<=14 ? 5.2 : (n<=28 ? 2.4 : 1.15);
+  $('#fanStage').style.setProperty('--step',step+'deg');
+  $('#fanStage').innerHTML=list.map((c,i)=>{
+    const off=i-(n-1)/2;
+    const red=(c.suit==='H'||c.suit==='D');
+    const cls=c.suit==='JOKER'?'joker':(red?'red':'');
+    const sym=c.suit==='JOKER'?(c.rank==='big'?'★':'☆'):SUITS[c.suit].symbol;
+    const rk=c.suit==='JOKER'?(c.rank==='big'?'大':'小'):c.rank;
+    return `<div class="fan-card" style="--off:${off};z-index:${10+i}" data-id="${c.id}">
+      <div class="card ${cls}">
+        <div class="holo"></div>
+        <div class="corner t"><span class="r">${rk}</span><span class="s">${sym}</span></div>
+        <div class="mid"><div class="bigsuit">${sym}</div><div class="name">${c.name}</div><div class="rule"></div></div>
+        <div class="corner b"><span class="r">${rk}</span><span class="s">${sym}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+  setSpread(fanSpread,true);
+}
+function setSpread(v,noSave){
+  fanSpread=Math.max(0,Math.min(1,v));
+  $('#fanStage').style.setProperty('--spread',fanSpread);
+  $('#fanRange').value=Math.round(fanSpread*100);
+  $('#fanPct').textContent=Math.round(fanSpread*100)+'%';
+}
+$('#fanOpen').addEventListener('click',()=>setSpread(1));
+$('#fanClose').addEventListener('click',()=>{setSpread(0);hideTip()});
+$('#fanFlash').addEventListener('click',()=>{
+  const s=$('#fanStage'); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
+  setTimeout(()=>s.classList.remove('flash'),760);
+});
+$('#fanRange').addEventListener('input',e=>setSpread(e.target.value/100));
+$('#fanGroups').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  $$('#fanGroups button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); fanGroup=b.dataset.g; fanSpread=0; hideTip(); renderFan();
+});
+/* 展牌 hover 详情（固定定位，跟随鼠标，不受牌旋转影响） */
+const fanTip=$('#fanTip');
+function hideTip(){fanTip.classList.remove('show')}
+$('#fanStage').addEventListener('pointerover',e=>{
+  const fc=e.target.closest('.fan-card'); if(!fc)return;
+  const c=CARD[fc.dataset.id];
+  fanTip.innerHTML=`<div class="t">${c.name}</div><div class="k">可 执 行 · 可 落 地 · 有 反 馈</div>`+
+    `<ol>${c.method.map(m=>'<li>'+m+'</li>').join('')}</ol>`+
+    `<div class="sig"><b>反馈信号：</b>${c.signal}</div>`;
+  fanTip.classList.add('show'); collect(c.id);
+});
+$('#fanStage').addEventListener('pointermove',e=>{
+  if(!fanTip.classList.contains('show'))return;
+  let x=e.clientX+18, y=e.clientY+18;
+  if(x+330>innerWidth)x=e.clientX-338;
+  if(y+fanTip.offsetHeight>innerHeight)y=innerHeight-fanTip.offsetHeight-12;
+  fanTip.style.left=x+'px'; fanTip.style.top=y+'px';
+});
+$('#fanStage').addEventListener('pointerout',e=>{
+  if(e.target.closest('.fan-card') && !e.relatedTarget?.closest?.('.fan-card')) hideTip();
+});
+
+/* ---------- 场景破局 ---------- */
+let qIndex=0, qAnswered=false;
+function renderBattle(){
+  qAnswered=false;
+  const s=SCENARIOS[qIndex];
+  $('#qLabel').textContent=`困局 ${String(qIndex+1).padStart(2,'0')} / ${SCENARIOS.length}`;
+  $('#qText').textContent=s.q;
+  $('#bResult').innerHTML='';
+  const wrong=CARDS.filter(c=>c.id!==s.answer&&!c.tags.some(t=>s.tags.includes(t)));
+  const opts=[CARD[s.answer]];
+  while(opts.length<4){const c=wrong[Math.floor(Math.random()*wrong.length)];if(!opts.includes(c))opts.push(c)}
+  opts.sort(()=>Math.random()-.5);
+  $('#hand').innerHTML=opts.map(c=>cardHTML(c)).join('');
+  armTilt('#hand');
+  $$('#hand .card').forEach(el=>el.addEventListener('click',()=>answer(el,s)));
+  $('#scoreboard').textContent=`已破 ${state.rounds} 局 · 命中 ${state.score} 次`;
+}
+function answer(el,s){
+  if(qAnswered)return; qAnswered=true;
+  const id=el.dataset.id, ok=id===s.answer;
+  $$('#hand .card').forEach(c=>{
+    c.style.pointerEvents='none'; c.classList.remove('tilt');
+    if(c.dataset.id===s.answer)c.classList.add('right');
+    else if(c===el)c.classList.add('wrong');
+  });
+  state.rounds++; if(ok)state.score++;
+  collect(s.answer); save();
+  $('#bResult').innerHTML= ok
+    ? `命中！<b>${CARD[id].name}</b> —— ${s.tip}　这张已收入图鉴。`
+    : `这一局的正解是 <b>${CARD[s.answer].name}</b> —— ${s.tip}`;
+  $('#scoreboard').textContent=`已破 ${state.rounds} 局 · 命中 ${state.score} 次`;
+}
+$('#nextQ').addEventListener('click',()=>{qIndex=(qIndex+1)%SCENARIOS.length;renderBattle()});
+
+/* ---------- 图鉴 ---------- */
+function renderGallery(){
+  let html='';
+  ['S','H','C','D'].forEach(k=>{
+    const su=SUITS[k];
+    const list=CARDS.filter(c=>c.suit===k);
+    html+=`<div class="suit-group"><div class="suit-title" style="color:${k==='H'||k==='D'?'var(--red)':'var(--ink)'}">
+      <span class="s">${su.symbol}</span><span class="n">${su.name}</span><span class="d">${su.desc} · ${list.length} 张</span></div><div class="grid">`;
+    list.forEach(c=>{
+      const got=state.collected.includes(c.id);
+      html += (got||state.showAll) ? cardHTML(c) : `<div class="card undiscovered"><div class="mid"><div class="bigsuit">?</div><div class="name">未收集</div></div></div>`;
+    });
+    html+='</div></div>';
+  });
+  const jokers=CARDS.filter(c=>c.suit==='JOKER');
+  html+=`<div class="suit-group"><div class="suit-title" style="color:var(--gold)"><span class="s">★</span><span class="n">两张总纲</span><span class="d">统摄全局的心法 · 2 张</span></div><div class="grid">`;
+  jokers.forEach(c=>{const got=state.collected.includes(c.id);
+    html += (got||state.showAll)?cardHTML(c):`<div class="card undiscovered"><div class="mid"><div class="bigsuit">?</div><div class="name">未收集</div></div></div>`;
+  });
+  html+='</div></div>';
+  $('#galleryBody').innerHTML=html;
+  armTilt('#galleryBody');
+}
+$('#toggleAll').addEventListener('click',()=>{state.showAll=!state.showAll;save();renderGallery()});
+
+/* ---------- Tab ---------- */
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  $$('section').forEach(s=>s.classList.remove('on'));
+  $('#'+b.dataset.tab).classList.add('on');
+  hideTip();
+}));
+
+/* ---------- 启动 ---------- */
+updateProgress();
+renderGallery();
+renderBattle();
+renderFan();
+drawCard();
+</script>
+</body>
+</html>
