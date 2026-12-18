@@ -237,11 +237,11 @@ section.on{display:block}
 .fan-card .name{font-size:14px;letter-spacing:1px}
 .fan-card .rule{width:26px;margin:7px auto}
 .fan-card .sum{font-size:10px;line-height:1.4}
-/* Hover：抽出一半，露个头 */
+/* Hover：抽出一半，露个头；牌身转正（不走扇形倾斜），--sx 补偿让它留在原位 */
 .fan-card:hover{
   z-index:120 !important;
   transition:transform .26s cubic-bezier(.2,.8,.2,1) !important;
-  transform:translateX(-50%) translateY(-66px) rotate(calc(var(--off,0)*var(--step,5deg)*var(--spread,0))) scale(1.04);
+  transform:translateX(calc(-50% + var(--sx,0px))) translateY(-66px) rotate(0deg) scale(1.04);
 }
 .fan-card:hover .card{
   transform:none;
@@ -251,7 +251,7 @@ section.on{display:block}
 .fan-card.extracted{
   z-index:200 !important;
   transition:transform .45s cubic-bezier(.2,.85,.25,1.05) !important;
-  transform:translateX(-50%) translateY(-96px) rotate(0deg) scale(1.16) !important;
+  transform:translateX(calc(-50% + var(--sx,0px))) translateY(-96px) rotate(0deg) scale(1.16) !important;
 }
 .fan-card.extracted .card{
   transform:none;
@@ -1100,6 +1100,13 @@ function setSpread(v){
   $('#fanStage').style.setProperty('--spread',fanSpread);
   $('#fanRange').value=Math.round(fanSpread*100);
   $('#fanPct').textContent=Math.round(fanSpread*100)+'%';
+  // 转正补偿：牌绕下方原点旋转，转正后平移回它在扇形中原本的水平位置
+  const step=parseFloat($('#fanStage').style.getPropertyValue('--step'))||5.2;
+  $$('#fanStage .fan-card').forEach(el=>{
+    const off=parseFloat(el.style.getPropertyValue('--off'))||0;
+    const rad=off*step*fanSpread*Math.PI/180;
+    el.style.setProperty('--sx',(226.5*Math.sin(rad)).toFixed(1)+'px');
+  });
 }
 /* 开屏时随机亮出一张「今日卡」 */
 function pickToday(){
