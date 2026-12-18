@@ -169,13 +169,7 @@ section.on{display:block}
   color:#fff;font-size:34px;letter-spacing:4px;line-height:1.3;position:relative;z-index:2;
 }
 
-/* ===== 每日抽牌 ===== */
-.draw-stage{display:flex;flex-direction:column;align-items:center;gap:22px;padding:20px 0}
-.flipbox{perspective:1200px;width:210px;height:294px}
-.flipin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s;transform:rotateY(180deg)}
-.flipbox.show .flipin{transform:rotateY(0)}
-.face{position:absolute;inset:0;backface-visibility:hidden}
-.face.back{transform:rotateY(180deg)}
+/* ===== 按钮 ===== */
 .btn{
   font-family:inherit;cursor:pointer;border:none;border-radius:26px;
   padding:13px 34px;font-size:15px;letter-spacing:2px;color:#fff;
@@ -207,7 +201,7 @@ section.on{display:block}
 /* ===== 赌神展牌 ===== */
 .fan-wrap{padding:6px 0}
 .fan-stage{
-  position:relative;height:430px;border-radius:18px;overflow:hidden;
+  position:relative;height:470px;border-radius:18px;overflow:hidden;
   background:
     radial-gradient(ellipse at 50% 120%,rgba(163,40,43,.22),transparent 60%),
     radial-gradient(ellipse at 50% 0%,rgba(184,145,47,.16),transparent 55%),
@@ -222,29 +216,37 @@ section.on{display:block}
   pointer-events:none;
 }
 .fan-card{
-  position:absolute;bottom:52px;left:50%;
-  width:150px;height:210px;
-  transform-origin:50% 320px;
+  position:absolute;bottom:46px;left:50%;
+  width:162px;height:227px;
+  transform-origin:50% 340px;
   transform:translateX(-50%) rotate(calc(var(--off,0) * var(--step,5deg) * var(--spread,0)));
-  transition:transform .55s cubic-bezier(.22,.85,.25,1);
+  transition:transform var(--dur,.55s) var(--ease,cubic-bezier(.22,.85,.25,1)) calc(var(--seq,0) * 1ms);
   will-change:transform;
 }
 .fan-card .card{
-  width:150px;height:210px;padding:9px;border-radius:11px;
+  width:162px;height:227px;padding:10px;border-radius:12px;
   box-shadow:1px 0 0 #b8a784,0 2px 0 #b8a784,0 3px 0 #9d8b68,0 8px 16px rgba(0,0,0,.5);
 }
 .fan-card .card::before{border-radius:11px}
 .fan-card .holo{border-radius:11px;opacity:.78}
-.fan-card .corner .r{font-size:15px}
-.fan-card .corner .s{font-size:13px}
-.fan-card .corner.t{top:8px;left:9px}
-.fan-card .corner.b{bottom:8px;right:9px}
-.fan-card .bigsuit{font-size:34px;margin-bottom:4px}
-.fan-card .name{font-size:13px;letter-spacing:1px}
-.fan-card .rule{width:24px;margin:6px auto}
-.fan-card .sum{font-size:9px;line-height:1.4}
+.fan-card .corner .r{font-size:16px}
+.fan-card .corner .s{font-size:14px}
+.fan-card .corner.t{top:9px;left:10px}
+.fan-card .corner.b{bottom:9px;right:10px}
+.fan-card .bigsuit{font-size:38px;margin-bottom:5px}
+.fan-card .name{font-size:14px;letter-spacing:1px}
+.fan-card .rule{width:26px;margin:7px auto}
+.fan-card .sum{font-size:10px;line-height:1.4}
 .fan-card:hover{z-index:99 !important}
 .fan-card:hover .card{transform:translateY(-26px) scale(1.06);box-shadow:1px 0 0 #cbb88f,0 3px 0 #a8916a,0 18px 32px rgba(0,0,0,.6),0 0 28px rgba(255,220,140,.5)}
+/* 今日卡：被抽中的那张，金边高亮 */
+.fan-card.picked .card{outline:3px solid var(--gold);outline-offset:2px;box-shadow:1px 0 0 #cbb88f,0 3px 0 #a8916a,0 20px 36px rgba(0,0,0,.6),0 0 34px rgba(255,205,90,.65)}
+.fan-card.picked::after{
+  content:"今日";position:absolute;left:50%;top:-30px;transform:translateX(-50%);
+  background:linear-gradient(135deg,#c9972f,#e8c25a);color:#2a2013;
+  font-size:12px;font-weight:700;letter-spacing:2px;padding:4px 14px;border-radius:14px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap;
+}
 /* 镭射齐闪 */
 .fan-stage.flash .fan-card .holo::before{animation:flashSpin .7s ease-out}
 .fan-stage.flash .fan-card .holo::after{animation:flashGlare .7s ease-out}
@@ -310,14 +312,13 @@ footer{text-align:center;color:var(--ink2);font-size:12px;margin-top:40px;line-h
     <div class="seal">毛 选 方 法 论</div>
     <h1>五十四张<em>思维武器</em></h1>
     <p>把毛泽东选集里看问题、做事情的方法，炼成一副能随时抽出来用的<strong>镭射收藏卡</strong>。</p>
-    <p style="font-size:12px;margin-top:6px;color:#a89b84">牌面是结论 · 悬停卡牌看可落地的执行步骤 · 赌神展牌一拉成条</p>
+    <p style="font-size:12px;margin-top:6px;color:#a89b84">牌面是结论 · 悬停卡牌看可落地的执行步骤 · 开屏即抽牌</p>
   </header>
 
   <nav>
-    <button data-tab="draw" class="on">① 每日一抽</button>
-    <button data-tab="fan">② 赌神展牌</button>
-    <button data-tab="battle">③ 场景破局</button>
-    <button data-tab="gallery">④ 卡牌图鉴</button>
+    <button data-tab="draw" class="on">① 孔雀开屏 · 抽牌</button>
+    <button data-tab="battle">② 场景破局</button>
+    <button data-tab="gallery">③ 卡牌图鉴</button>
   </nav>
 
   <div class="progress">
@@ -327,31 +328,17 @@ footer{text-align:center;color:var(--ink2);font-size:12px;margin-top:40px;line-h
   </div>
 
   <section id="draw" class="on">
-    <div class="draw-stage">
-      <div class="flipbox" id="flipbox">
-        <div class="flipin">
-          <div class="face back"><div class="cardback"><div class="emblem">思维<br>武器</div></div></div>
-          <div class="face front" id="drawFront"></div>
-        </div>
-      </div>
-      <button class="btn" id="drawBtn">抽 一 张</button>
-      <div class="draw-meta" id="drawMeta">今天的方法，抽出来就要用</div>
-      <div class="draw-tip" id="drawTip">鼠标移到卡牌上（手机点击卡牌），查看这一招具体怎么落地、怎么判断自己做对了。移动鼠标，卡面镭射会随角度流光。</div>
-    </div>
-  </section>
-
-  <section id="fan">
     <div class="fan-wrap">
       <div class="fan-stage" id="fanStage"></div>
       <div class="fan-controls">
         <div class="grp">
-          <button class="btn" id="fanOpen">唰 · 展开</button>
+          <button class="btn" id="fanOpen">✦ 开屏 · 抽一张</button>
           <button class="btn ghost" id="fanClose">收 · 叠合</button>
-          <button class="mini gold" id="fanFlash">✦ 镭射齐闪</button>
+          <button class="mini gold" id="fanFlash">镭射齐闪</button>
         </div>
       </div>
       <div class="fan-controls">
-        <div class="slider"><span class="lab">拉伸</span><input type="range" id="fanRange" min="0" max="100" value="0"><span class="lab" id="fanPct">0%</span></div>
+        <div class="slider"><span class="lab">开合</span><input type="range" id="fanRange" min="0" max="100" value="0"><span class="lab" id="fanPct">0%</span></div>
         <div class="grp" id="fanGroups">
           <button class="mini on" data-g="S">♠ 黑桃</button>
           <button class="mini" data-g="H">♥ 红桃</button>
@@ -361,7 +348,8 @@ footer{text-align:center;color:var(--ink2);font-size:12px;margin-top:40px;line-h
           <button class="mini" data-g="ALL">整副</button>
         </div>
       </div>
-      <div class="fan-hint">默认一摞叠合，点「展开」或拖动滑块，像赌神一样拉成一条长扇；把鼠标移到展开的牌上，看这张牌怎么落地。</div>
+      <div class="draw-meta" id="drawMeta">今天的方法，随开屏随机亮出一张</div>
+      <div class="fan-hint" id="drawTip">点「开屏 · 抽一张」，牌会像孔雀开屏一样从中间缓缓铺开，并随机亮出一张「今日卡」。把鼠标移到任意牌上，看这一招怎么落地。</div>
     </div>
   </section>
 
@@ -1038,26 +1026,8 @@ document.addEventListener('pointermove',e=>{
 });
 function armTilt(root){$$(root+' .card').forEach(c=>c.classList.add('tilt'))}
 
-/* ---------- 每日抽牌 ---------- */
-let lastDraw=null;
-function drawCard(){
-  const pool=CARDS.filter(c=>c.id!==lastDraw);
-  const c=pool[Math.floor(Math.random()*pool.length)];
-  lastDraw=c.id;
-  $('#drawFront').innerHTML=cardHTML(c);
-  armTilt('#drawFront');
-  $('#flipbox').classList.remove('show');
-  void $('#flipbox').offsetWidth;
-  requestAnimationFrame(()=>$('#flipbox').classList.add('show'));
-  $('#drawTip').innerHTML=`<b style="color:var(--red)">${c.name}</b> · ${c.summary}`;
-  $('#drawMeta').textContent='出处：'+c.source+'　已抽中即收入图鉴';
-  $('#drawFront .card').addEventListener('click',function(){this.classList.toggle('flip')});
-  collect(c.id);
-}
-$('#drawBtn').addEventListener('click',drawCard);
-
-/* ---------- 赌神展牌 ---------- */
-let fanGroup='S', fanSpread=0;
+/* ---------- 孔雀开屏抽牌（合并「每日一抽」+「赌神展牌」） ---------- */
+let fanGroup='S', fanSpread=0, lastPick=null;
 function fanCardsOf(g){
   if(g==='ALL')return CARDS.slice();
   if(g==='J')return CARDS.filter(c=>c.suit==='JOKER');
@@ -1082,25 +1052,70 @@ function renderFan(){
       </div>
     </div>`;
   }).join('');
-  setSpread(fanSpread,true);
+  setSpread(fanSpread);
 }
-function setSpread(v,noSave){
+/* 节奏：open=从中间向两边波浪式缓缓铺开；close=向中间收拢；drag=即时跟随 */
+function setRhythm(mode){
+  const cards=$$('#fanStage .fan-card'), n=cards.length;
+  cards.forEach((el,i)=>{
+    const off=Math.abs(i-(n-1)/2);
+    if(mode==='open'){
+      el.style.setProperty('--dur','.9s');
+      el.style.setProperty('--seq',Math.round(off*55));      // 中间先开，逐张向两边铺开
+    }else if(mode==='close'){
+      el.style.setProperty('--dur','.5s');
+      el.style.setProperty('--seq',Math.round((n-1-off)*14)); // 边缘先收，向中间合拢
+    }else{
+      el.style.setProperty('--dur','.05s');
+      el.style.setProperty('--seq',0);
+    }
+  });
+}
+function setSpread(v){
   fanSpread=Math.max(0,Math.min(1,v));
   $('#fanStage').style.setProperty('--spread',fanSpread);
   $('#fanRange').value=Math.round(fanSpread*100);
   $('#fanPct').textContent=Math.round(fanSpread*100)+'%';
 }
-$('#fanOpen').addEventListener('click',()=>setSpread(1));
-$('#fanClose').addEventListener('click',()=>{setSpread(0);hideTip()});
+/* 开屏时随机亮出一张「今日卡」 */
+function pickToday(){
+  const list=fanCardsOf(fanGroup);
+  const pool=list.filter(c=>c.id!==lastPick);
+  const c=pool[Math.floor(Math.random()*pool.length)]||list[0];
+  if(!c)return;
+  lastPick=c.id;
+  $$('#fanStage .fan-card').forEach(el=>el.classList.toggle('picked',el.dataset.id===c.id));
+  $('#drawMeta').innerHTML=`今日卡 · <b style="color:var(--red)">${c.name}</b>　${c.summary}`+
+    `<br><span style="font-size:11px;color:#a89b84">出处：${c.source} · 已收入图鉴</span>`;
+  collect(c.id);
+}
+function openFan(){
+  hideTip();
+  setRhythm('open');
+  setSpread(1);
+  pickToday();
+  const s=$('#fanStage'); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
+  setTimeout(()=>s.classList.remove('flash'),1000);
+}
+function closeFan(){
+  hideTip();
+  setRhythm('close');
+  setSpread(0);
+  $$('#fanStage .fan-card').forEach(el=>el.classList.remove('picked'));
+  $('#drawMeta').textContent='今天的方法，随开屏随机亮出一张';
+}
+$('#fanOpen').addEventListener('click',openFan);
+$('#fanClose').addEventListener('click',closeFan);
 $('#fanFlash').addEventListener('click',()=>{
   const s=$('#fanStage'); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
-  setTimeout(()=>s.classList.remove('flash'),760);
+  setTimeout(()=>s.classList.remove('flash'),1000);
 });
-$('#fanRange').addEventListener('input',e=>setSpread(e.target.value/100));
+$('#fanRange').addEventListener('input',e=>{setRhythm('drag');setSpread(e.target.value/100)});
 $('#fanGroups').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
   $$('#fanGroups button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); fanGroup=b.dataset.g; fanSpread=0; hideTip(); renderFan();
+  b.classList.add('on'); fanGroup=b.dataset.g; lastPick=null; hideTip(); renderFan();
+  setTimeout(openFan,120);
 });
 /* 展牌 hover 详情（固定定位，跟随鼠标，不受牌旋转影响） */
 const fanTip=$('#fanTip');
@@ -1197,7 +1212,8 @@ updateProgress();
 renderGallery();
 renderBattle();
 renderFan();
-drawCard();
+setSpread(0);                       // 先以一摞叠合态呈现
+setTimeout(()=>{ if(fanSpread===0) openFan(); }, 500); // 默认自动缓缓开屏一次
 </script>
 </body>
 </html>
