@@ -302,6 +302,34 @@ section.on{display:block}
 /* 今日卡金边 */
 .fan-card.picked .card{box-shadow:0 0 0 2px #0d0b08,0 0 0 4px var(--gold2),0 0 0 6px rgba(240,214,120,.35),0 20px 36px rgba(0,0,0,.7),0 0 34px rgba(240,214,120,.6)}
 .fan-card.picked::after{content:"今日";position:absolute;left:50%;top:-28px;transform:translateX(-50%);background:linear-gradient(135deg,#c9972f,#f0d678);color:#2a2013;font-size:12px;font-weight:700;letter-spacing:2px;padding:4px 14px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;z-index:5}
+
+/* ===== 一字排开模式：不重叠、横向平铺、可滚动 ===== */
+.fan-stage.line{
+  overflow-x:auto;overflow-y:hidden;justify-content:flex-start;align-items:center;
+  scroll-behavior:smooth;padding:0 26px;
+}
+.fan-stage.line::before{display:none}
+.fan-stage.line .deck-back{display:none}
+#fanCards.line-inner{
+  display:flex;gap:18px;flex-wrap:nowrap;align-items:center;
+  padding:26px 10px;margin:auto;
+}
+#fanCards.line-inner .fan-card{
+  position:relative;left:auto;bottom:auto;flex:0 0 auto;
+  transform:none !important;z-index:auto !important;
+  transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .3s;
+}
+#fanCards.line-inner .fan-card:hover{
+  transform:translateY(-16px) scale(1.05) !important;z-index:50 !important;
+}
+#fanCards.line-inner .fan-card.extracted{
+  transform:translateY(-22px) scale(1.1) !important;z-index:60 !important;
+}
+.fan-stage.line.has-extracted .fan-card:not(.extracted){opacity:.5}
+.fan-stage.line .fan-card.picked::after{top:-26px}
+.fan-stage.line::-webkit-scrollbar{height:9px}
+.fan-stage.line::-webkit-scrollbar-thumb{background:#4a3f2a;border-radius:6px}
+.fan-stage.line::-webkit-scrollbar-track{background:#171310}
 /* 齐闪 */
 .fan-stage.flash .fan-card .card{animation:flashGold .75s ease-out}
 @keyframes flashGold{0%{filter:brightness(1.9) drop-shadow(0 0 16px rgba(240,214,120,.9))}100%{filter:none}}
@@ -407,6 +435,11 @@ footer{text-align:center;color:var(--ink2);font-size:12px;margin-top:40px;line-h
           <button class="mini bk" data-b="flame">烈焰</button>
           <button class="mini bk" data-b="jade">翡翠</button>
           <button class="mini bk" data-b="arcane">秘银</button>
+        </div>
+        <div class="grp" id="layoutPicker">
+          <span class="lab">排列</span>
+          <button class="mini on" data-l="fan">扇形开屏</button>
+          <button class="mini" data-l="line">一字排开</button>
         </div>
       </div>
       <div class="draw-meta" id="drawMeta">今天的方法，随开屏随机亮出一张</div>
@@ -1108,7 +1141,7 @@ document.addEventListener('pointermove',e=>{
 function armTilt(root){$$(root+' .card').forEach(c=>c.classList.add('tilt'))}
 
 /* ---------- 孔雀开屏抽牌 ---------- */
-let fanGroup='S', fanSpread=0, lastPick=null;
+let fanGroup='S', fanSpread=0, lastPick=null, fanLayout='fan';
 function fanCardsOf(g){
   if(g==='ALL')return CARDS.slice();
   if(g==='J')return CARDS.filter(c=>c.suit==='JOKER');
@@ -1148,6 +1181,30 @@ function setSpread(v){
     el.style.setProperty('--sx',(226.5*Math.sin(rad)).toFixed(1)+'px');
   });
 }
+/* 排列切换：fan=扇形开屏 / line=一字排开（不重叠、横向平铺） */
+function setLayout(mode){
+  fanLayout=mode;
+  hideTip();clearExtract();
+  $$('#layoutPicker button').forEach(b=>b.classList.toggle('on',b.dataset.l===mode));
+  const stage=$('#fanStage'), inner=$('#fanCards');
+  if(mode==='line'){
+    stage.classList.add('line');
+    stage.classList.remove('spread','flash');
+    inner.classList.add('line-inner');
+    $('#fanOpen').textContent='✦ 重新抽一张';
+    $('#fanRange').disabled=true;
+    pickToday();
+    $('#drawMeta').innerHTML=`一字排开 · 共 <b style="color:var(--gold2)">${fanCardsOf(fanGroup).length}</b> 张全部摊开、互不重叠 · 悬停看落地方法，点击放大`+
+      `<br><span style="font-size:11px;color:#a89b84">横向滑动浏览 · 今日卡：<b style="color:var(--gold2)">${CARD[lastPick].name}</b></span>`;
+  }else{
+    stage.classList.remove('line');
+    inner.classList.remove('line-inner');
+    $('#fanOpen').textContent='✦ 开屏 · 抽一张';
+    $('#fanRange').disabled=false;
+    setSpread(0);
+    setTimeout(openFan,60);
+  }
+}
 function pickToday(){
   const list=fanCardsOf(fanGroup);
   const pool=list.filter(c=>c.id!==lastPick);
@@ -1183,14 +1240,30 @@ function extractCard(fc){
     `<br><span style="font-size:11px;color:#a89b84">出处：${c.source} · 再点此牌收回复位</span>`;
   collect(c.id);
 }
-$('#fanOpen').addEventListener('click',openFan);
-$('#fanClose').addEventListener('click',closeFan);
+$('#fanOpen').addEventListener('click',()=>{
+  if(fanLayout==='line'){
+    hideTip();clearExtract();pickToday();
+    const el=$('#fanStage .fan-card.picked');if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+    $('#drawMeta').innerHTML=`一字排开 · 共 <b style="color:var(--gold2)">${fanCardsOf(fanGroup).length}</b> 张全部摊开、互不重叠 · 悬停看落地方法，点击放大`+
+      `<br><span style="font-size:11px;color:#a89b84">横向滑动浏览 · 今日卡：<b style="color:var(--gold2)">${CARD[lastPick].name}</b></span>`;
+  }else openFan();
+});
+$('#fanClose').addEventListener('click',()=>{
+  if(fanLayout==='line'){setLayout('fan');return}
+  closeFan();
+});
 $('#fanFlash').addEventListener('click',()=>{const s=$('#fanStage');s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1000)});
 $('#fanRange').addEventListener('input',e=>{setRhythm('drag');setSpread(e.target.value/100)});
 $('#fanGroups').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   $$('#fanGroups button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');fanGroup=b.dataset.g;lastPick=null;hideTip();clearExtract();renderFan();setTimeout(openFan,120);
+  b.classList.add('on');fanGroup=b.dataset.g;lastPick=null;hideTip();clearExtract();renderFan();
+  if(fanLayout==='line')setLayout('line'); else setTimeout(openFan,120);
+});
+$('#layoutPicker').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-l]');if(!b)return;
+  if(b.dataset.l===fanLayout)return;
+  setLayout(b.dataset.l);
 });
 $('#backPicker').addEventListener('click',e=>{
   const b=e.target.closest('button[data-b]');if(!b)return;
